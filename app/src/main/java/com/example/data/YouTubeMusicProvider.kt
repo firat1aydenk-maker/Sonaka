@@ -1,69 +1,50 @@
 package com.example.data
 
-import android.net.Uri
-import org.json.JSONObject
-import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
+import android.content.Context
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import com.yausername.youtubedl_android.YoutubeDL
+import com.yausername.youtubedl_android.YoutubeDLRequest
 
-class YouTubeMusicProvider(baseUrl: String) : ExternalMusicProvider {
-    private val baseUrl = baseUrl.trim().trimEnd('/')
+class YouTubeMusicProvider(context: Context) : ExternalMusicProvider {
+    private val appContext = context.applicationContext
+    private val initializationLock = Any()
 
-    override val isConfigured: Boolean
-        get() = baseUrl.startsWith("https://")
+    override val isConfigured: Boolean = true
 
     override suspend fun search(query: String): Result<List<OnlineSearchResult>> =
         withContext(Dispatchers.IO) {
-            if (!isConfigured) {
-                return@withContext Result.failure(
-                    IllegalStateException("YouTube Music arama sunucusu henüz yapılandırılmadı.")
-                )
-            }
-
-            var connection: HttpURLConnection? = null
             try {
-                val url = URL("$baseUrl/api/search?q=${Uri.encode(query)}&limit=20")
-                connection = (url.openConnection() as HttpURLConnection).apply {
-                    requestMethod = "GET"
-                    connectTimeout = 15_000
-                    readTimeout = 30_000
-                    setRequestProperty("Accept", "application/json")
-                    setRequestProperty("User-Agent", "SonoraMusicAndroid/1.0")
-                }
+                initialize()
+                val request = YoutubeDLRequest("ytsearch20:$query")
+                    .addOption("--flat-playlist")
+                    .addOption("--dump-single-json")
+                    .addOption("--skip-download")
+                    .addOption("--no-warnings")
+                val response = YoutubeDL.getInstance().execute(request)
+                val entries = JSONObject(response.out).optJSONArray("entries")
+                    ?: return@withContext Result.success(emptyList())
 
-                val responseCode = connection.responseCode
-                val responseBody = if (responseCode in 200..299) {
-                    connection.inputStream.bufferedReader().use { it.readText() }
-                } else {
-                    connection.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
-                }
-                if (responseCode !in 200..299) {
-                    val detail = runCatching { JSONObject(responseBody).optString("detail") }
-                        .getOrNull()
-                        ?.takeIf { it.isNotBlank() }
-                    throw IOException(detail ?: "Arama sunucusu HTTP $responseCode yanıtı verdi.")
-                }
-
-                val results = JSONObject(responseBody).optJSONArray("results")
-                    ?: throw IOException("Arama sunucusundan geçersiz yanıt alındı.")
-                val mapped = buildList {
-                    for (index in 0 until results.length()) {
-                        val result = results.optJSONObject(index) ?: continue
-                        val videoId = result.optString("videoId").takeIf(::isValidVideoId) ?: continue
-                        val title = result.optString("title").trim().takeIf { it.isNotEmpty() } ?: continue
+                val results = buildList {
+                    for (index in 0 until entries.length()) {
+                        val entry = entries.optJSONObject(index) ?: continue
+                        val videoId = entry.optString("id")
+                            .takeIf { it.matches(VIDEO_ID_PATTERN) } ?: continue
+                        val title = entry.optString("title").trim().takeIf { it.isNotEmpty() } ?: continue
                         add(
                             OnlineSearchResult(
                                 id = "youtube_$videoId",
                                 title = title,
-                                artist = result.optString("artist").ifBlank { "YouTube Music" },
-                                album = result.optString("album"),
-                                genre = result.optString("genre", "Music"),
-                                audioUrl = "$baseUrl/api/audio/$videoId",
-                                coverUrl = result.optString("coverUrl"),
-                                durationSec = result.optLong("durationSec", 0L).coerceAtLeast(0L),
+                                artist = entry.optString("channel")
+                                    .ifBlank { entry.optString("uploader") }
+                                    .ifBlank { "YouTube" },
+                                album = entry.optString("album"),
+                                genre = entry.optString("genre", "Music"),
+                                audioUrl = "https://www.youtube.com/watch?v=$videoId",
+                                coverUrl = entry.optString("thumbnail"),
+                                durationSec = entry.optLong("duration", 0L).coerceAtLeast(0L),
                                 source = SearchSource.YOUTUBE,
                                 isPreview = false,
                                 downloadable = true
@@ -71,23 +52,54 @@ class YouTubeMusicProvider(baseUrl: String) : ExternalMusicProvider {
                         )
                     }
                 }
-                Result.success(mapped)
+                Result.success(results)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Result.failure(e)
-            } finally {
-                connection?.disconnect()
             }
         }
 
     override suspend fun resolveStreamUrl(item: OnlineSearchResult): Result<OnlineSearchResult> =
-        item.id.removePrefix("youtube_").takeIf {
-            isConfigured && item.source == SearchSource.YOUTUBE && isValidVideoId(it)
-        }?.let { videoId ->
-            Result.success(item.copy(audioUrl = "$baseUrl/api/audio/$videoId"))
-        } ?: Result.failure(IllegalArgumentException("YouTube Music parçası geçersiz."))
+        withContext(Dispatchers.IO) {
+            val videoId = item.id.removePrefix("youtube_")
+            if (item.source != SearchSource.YOUTUBE || !videoId.matches(VIDEO_ID_PATTERN)) {
+                return@withContext Result.failure(
+                    IllegalArgumentException("YouTube Music parçası geçersiz.")
+                )
+            }
 
-    private fun isValidVideoId(videoId: String): Boolean =
-        videoId.matches(Regex("[A-Za-z0-9_-]{11}"))
+            try {
+                initialize()
+                val request = YoutubeDLRequest("https://www.youtube.com/watch?v=$videoId")
+                    .addOption("-f", "bestaudio[ext=m4a]/bestaudio")
+                    .addOption("--no-warnings")
+                val info = YoutubeDL.getInstance().getInfo(request)
+                val audioUrl = info.url?.takeIf { it.startsWith("https://") }
+                    ?: throw IllegalStateException("Ses akışı için güvenli bağlantı alınamadı.")
+                Result.success(
+                    item.copy(
+                        title = info.title?.takeIf { it.isNotBlank() } ?: item.title,
+                        artist = info.uploader?.takeIf { it.isNotBlank() } ?: item.artist,
+                        coverUrl = info.thumbnail?.takeIf { it.startsWith("https://") } ?: item.coverUrl,
+                        durationSec = info.duration.toLong().coerceAtLeast(0L),
+                        audioUrl = audioUrl
+                    )
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
+
+    private fun initialize() {
+        synchronized(initializationLock) {
+            YoutubeDL.getInstance().init(appContext)
+        }
+    }
+
+    private companion object {
+        val VIDEO_ID_PATTERN = Regex("[A-Za-z0-9_-]{11}")
+    }
 }

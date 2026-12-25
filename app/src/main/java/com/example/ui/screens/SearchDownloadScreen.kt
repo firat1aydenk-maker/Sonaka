@@ -300,7 +300,7 @@ fun SearchDownloadScreen(
                                 color = MaterialTheme.colorScheme.secondary
                             )
                             Text(
-                                text = "YouTube Music araması için musicApiBaseUrl Gradle özelliğine sunucu adresi ekleyin. Sunucu adresi yapılandırıldıktan sonra sonuçlar burada listelenip çevrimdışı dinlemek için indirilebilir.",
+                                text = "YouTube arama sonuçları listelenir; indirme simgesine basarak parçaları çevrimdışı dinlemek için kaydedebilirsin.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

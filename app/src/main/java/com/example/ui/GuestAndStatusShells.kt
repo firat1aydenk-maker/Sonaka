@@ -1,6 +1,5 @@
 package com.example.ui
 
-import com.example.BuildConfig
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -251,7 +250,7 @@ internal fun GuestShell(
 
     val downloadManager = remember(context) { OfflineDownloadManager(context) }
     val searchRepository = remember {
-        MusicSearchRepository(YouTubeMusicProvider(BuildConfig.MUSIC_API_BASE_URL))
+        MusicSearchRepository(YouTubeMusicProvider(context))
     }
     val playerController = remember(context) { AudioPlayerController(context) }
     DisposableEffect(playerController) {
@@ -585,9 +584,13 @@ internal fun GuestShell(
                             },
                             onDownloadResult = { item ->
                                 scope.launch {
-                                    downloadManager.download(item)
-                                        .onSuccess { showToast("\"${it.title}\" çevrimdışı dinlemeye hazır.") }
-                                        .onFailure { showToast(it.localizedMessage ?: "İndirme başarısız.") }
+                                    searchRepository.resolvePlayable(item)
+                                        .onSuccess { resolved ->
+                                            downloadManager.download(resolved)
+                                                .onSuccess { showToast("\"${it.title}\" çevrimdışı dinlemeye hazır.") }
+                                                .onFailure { showToast(it.localizedMessage ?: "İndirme başarısız.") }
+                                        }
+                                        .onFailure { showToast(it.localizedMessage ?: "Ses bağlantısı çözümlenemedi.") }
                                 }
                             },
                             onImportLocalAudio = { uri ->

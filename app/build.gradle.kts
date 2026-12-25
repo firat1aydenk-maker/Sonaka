@@ -12,8 +12,6 @@ android {
   namespace = "com.example"
   compileSdk { version = release(37) { minorApiLevel = 0 } }
 
-  val musicApiBaseUrl = providers.gradleProperty("musicApiBaseUrl").orElse("").get()
-
   defaultConfig {
     applicationId = "com.aistudio.sonora.kvtqmx"
     minSdk = 24
@@ -22,7 +20,6 @@ android {
     versionName = "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    buildConfigField("String", "MUSIC_API_BASE_URL", "\"$musicApiBaseUrl\"")
   }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
@@ -119,6 +116,7 @@ dependencies {
   implementation(libs.media3.exoplayer)
   implementation(libs.media3.common)
   implementation(libs.media3.session)
+  implementation(libs.youtubedl.android)
   // implementation(libs.firebase.appcheck.recaptcha)
   // implementation(libs.firebase.appcheck.debug)
   implementation(libs.kotlinx.coroutines.android)

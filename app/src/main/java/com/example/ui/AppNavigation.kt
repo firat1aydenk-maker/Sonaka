@@ -68,7 +68,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.R
-import com.example.BuildConfig
 import com.example.auth.isVerifiedAdmin
 import com.example.auth.signOutUser
 import com.example.data.AdminNotification
@@ -225,7 +224,7 @@ private fun AuthenticatedShell(
                     repository = MusicRepository(db),
                     downloadManager = OfflineDownloadManager(app),
                     searchRepository = MusicSearchRepository(
-                        YouTubeMusicProvider(BuildConfig.MUSIC_API_BASE_URL)
+                        YouTubeMusicProvider(app)
                     ),
                     guestStore = guestStore,
                     currentUserId = currentUserId,
