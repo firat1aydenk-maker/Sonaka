@@ -80,6 +80,7 @@ import com.example.data.OfflineDownloadManager
 import com.example.data.PluginConfig
 import com.example.data.ThemeStore
 import com.example.data.Track
+import com.example.data.YouTubeMusicProvider
 import com.example.player.AudioPlayerController
 import com.example.ui.components.AddToPlaylistDialog
 import com.example.ui.components.MiniPlayerBar
@@ -222,7 +223,9 @@ private fun AuthenticatedShell(
                     app = app,
                     repository = MusicRepository(db),
                     downloadManager = OfflineDownloadManager(app),
-                    searchRepository = MusicSearchRepository(),
+                    searchRepository = MusicSearchRepository(
+                        YouTubeMusicProvider(app)
+                    ),
                     guestStore = guestStore,
                     currentUserId = currentUserId,
                     isAdmin = isAdmin

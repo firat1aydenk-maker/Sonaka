@@ -68,6 +68,7 @@ import com.example.data.OfflineDownloadManager
 import com.example.data.OnlineSearchResult
 import com.example.data.ThemeStore
 import com.example.data.Track
+import com.example.data.YouTubeMusicProvider
 import com.example.data.UiState
 import com.example.ui.screens.ThemeStudioScreen
 import com.example.ui.theme.SonoraThemeConfig
@@ -248,7 +249,9 @@ internal fun GuestShell(
     val scope = rememberCoroutineScope()
 
     val downloadManager = remember(context) { OfflineDownloadManager(context) }
-    val searchRepository = remember { MusicSearchRepository() }
+    val searchRepository = remember {
+        MusicSearchRepository(YouTubeMusicProvider(context))
+    }
     val playerController = remember(context) { AudioPlayerController(context) }
     DisposableEffect(playerController) {
         onDispose { playerController.release() }
@@ -581,9 +584,13 @@ internal fun GuestShell(
                             },
                             onDownloadResult = { item ->
                                 scope.launch {
-                                    downloadManager.download(item)
-                                        .onSuccess { showToast("\"${it.title}\" çevrimdışı dinlemeye hazır.") }
-                                        .onFailure { showToast(it.localizedMessage ?: "İndirme başarısız.") }
+                                    searchRepository.resolvePlayable(item)
+                                        .onSuccess { resolved ->
+                                            downloadManager.download(resolved)
+                                                .onSuccess { showToast("\"${it.title}\" çevrimdışı dinlemeye hazır.") }
+                                                .onFailure { showToast(it.localizedMessage ?: "İndirme başarısız.") }
+                                        }
+                                        .onFailure { showToast(it.localizedMessage ?: "Ses bağlantısı çözümlenemedi.") }
                                 }
                             },
                             onImportLocalAudio = { uri ->

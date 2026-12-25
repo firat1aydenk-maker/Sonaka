@@ -272,11 +272,15 @@ class MusicViewModel(
             return
         }
         viewModelScope.launch {
-            val res = downloadManager.download(item)
-            res.onSuccess { saved ->
-                _feedbackMessage.value = "\"${saved.title}\" çevrimdışı dinlemeye hazır."
+            searchRepository.resolvePlayable(item).onSuccess { resolved ->
+                downloadManager.download(resolved)
+                    .onSuccess { saved ->
+                        _feedbackMessage.value = "\"${saved.title}\" çevrimdışı dinlemeye hazır."
+                    }.onFailure { err ->
+                        _feedbackMessage.value = err.localizedMessage ?: "İndirme başarısız."
+                    }
             }.onFailure { err ->
-                _feedbackMessage.value = err.localizedMessage ?: "İndirme başarısız."
+                _feedbackMessage.value = err.localizedMessage ?: "Ses bağlantısı çözümlenemedi."
             }
         }
     }

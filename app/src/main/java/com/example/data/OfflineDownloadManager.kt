@@ -76,9 +76,7 @@ class OfflineDownloadManager(context: Context) {
 
             _progressMap.update { it + (cleanId to 0.02f) }
 
-            val ext = inferAudioExtension(item.audioUrl)
-            val tempFile = File(musicDir, "$cleanId.$ext.part")
-            val targetFile = File(musicDir, "$cleanId.$ext")
+            var tempFile: File? = null
             var connection: HttpURLConnection? = null
 
             try {
@@ -106,9 +104,13 @@ class OfflineDownloadManager(context: Context) {
                     )
                 }
 
+                val ext = inferAudioExtension(item.audioUrl, connection.contentType)
+                val downloadTempFile = File(musicDir, "$cleanId.$ext.part")
+                tempFile = downloadTempFile
+                val targetFile = File(musicDir, "$cleanId.$ext")
                 var totalRead = 0L
                 connection.inputStream.use { input ->
-                    FileOutputStream(tempFile).use { output ->
+                    FileOutputStream(downloadTempFile).use { output ->
                         val buffer = ByteArray(16 * 1024)
                         var read: Int
                         var lastReported = 0.02f
@@ -130,14 +132,14 @@ class OfflineDownloadManager(context: Context) {
                 }
 
                 if (totalRead <= 0L) {
-                    tempFile.delete()
+                    downloadTempFile.delete()
                     return@withContext Result.failure(IllegalStateException("İndirilen dosya boş."))
                 }
 
                 if (targetFile.exists()) targetFile.delete()
-                if (!tempFile.renameTo(targetFile)) {
-                    tempFile.copyTo(targetFile, overwrite = true)
-                    tempFile.delete()
+                if (!downloadTempFile.renameTo(targetFile)) {
+                    downloadTempFile.copyTo(targetFile, overwrite = true)
+                    downloadTempFile.delete()
                 }
 
                 val localCoverPath = if (item.coverUrl.startsWith("https://")) {
@@ -167,10 +169,10 @@ class OfflineDownloadManager(context: Context) {
                 }
                 Result.success(saved)
             } catch (e: CancellationException) {
-                tempFile.delete()
+                tempFile?.delete()
                 throw e
             } catch (e: Exception) {
-                tempFile.delete()
+                tempFile?.delete()
                 Result.failure(
                     IllegalStateException(e.localizedMessage ?: "Parça indirilemedi.")
                 )
@@ -350,13 +352,15 @@ class OfflineDownloadManager(context: Context) {
         }
     }
 
-    private fun inferAudioExtension(url: String): String {
+    private fun inferAudioExtension(url: String, contentType: String?): String {
         val clean = url.substringBefore("?").lowercase()
         return when {
-            clean.endsWith(".m4a") -> "m4a"
-            clean.endsWith(".ogg") -> "ogg"
-            clean.endsWith(".wav") -> "wav"
-            clean.endsWith(".aac") -> "aac"
+            clean.endsWith(".m4a") || contentType?.contains("audio/mp4", ignoreCase = true) == true -> "m4a"
+            clean.endsWith(".webm") || contentType?.contains("webm", ignoreCase = true) == true -> "webm"
+            clean.endsWith(".ogg") || contentType?.contains("ogg", ignoreCase = true) == true -> "ogg"
+            clean.endsWith(".wav") || contentType?.contains("wav", ignoreCase = true) == true -> "wav"
+            clean.endsWith(".aac") || contentType?.contains("aac", ignoreCase = true) == true -> "aac"
+            clean.endsWith(".mp3") || contentType?.contains("audio/mpeg", ignoreCase = true) == true -> "mp3"
             else -> "mp3"
         }
     }

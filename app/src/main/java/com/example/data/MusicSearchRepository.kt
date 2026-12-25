@@ -7,6 +7,9 @@ package com.example.data
  * [MusicSearchRepository] yapıcısına vermeniz yeterlidir.
  */
 interface ExternalMusicProvider {
+    val isConfigured: Boolean
+        get() = true
+
     suspend fun search(query: String): Result<List<OnlineSearchResult>>
     suspend fun resolveStreamUrl(item: OnlineSearchResult): Result<OnlineSearchResult> =
         Result.success(item)
@@ -17,6 +20,8 @@ interface ExternalMusicProvider {
  * API veya kütüphanesini eklemesi için bilinçli olarak boş bırakılmıştır.
  */
 class EmptyExternalMusicProvider : ExternalMusicProvider {
+    override val isConfigured: Boolean = false
+
     override suspend fun search(query: String): Result<List<OnlineSearchResult>> =
         Result.success(emptyList())
 }
@@ -25,7 +30,7 @@ class MusicSearchRepository(
     private val provider: ExternalMusicProvider = EmptyExternalMusicProvider()
 ) {
     val isExternalProviderConfigured: Boolean
-        get() = provider !is EmptyExternalMusicProvider
+        get() = provider.isConfigured
 
     suspend fun searchOnline(query: String): Result<List<OnlineSearchResult>> {
         val trimmed = query.trim()
