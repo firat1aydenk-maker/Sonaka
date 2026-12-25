@@ -1,5 +1,6 @@
 package com.example.ui
 
+import com.example.BuildConfig
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -68,6 +69,7 @@ import com.example.data.OfflineDownloadManager
 import com.example.data.OnlineSearchResult
 import com.example.data.ThemeStore
 import com.example.data.Track
+import com.example.data.YouTubeMusicProvider
 import com.example.data.UiState
 import com.example.ui.screens.ThemeStudioScreen
 import com.example.ui.theme.SonoraThemeConfig
@@ -248,7 +250,9 @@ internal fun GuestShell(
     val scope = rememberCoroutineScope()
 
     val downloadManager = remember(context) { OfflineDownloadManager(context) }
-    val searchRepository = remember { MusicSearchRepository() }
+    val searchRepository = remember {
+        MusicSearchRepository(YouTubeMusicProvider(BuildConfig.MUSIC_API_BASE_URL))
+    }
     val playerController = remember(context) { AudioPlayerController(context) }
     DisposableEffect(playerController) {
         onDispose { playerController.release() }

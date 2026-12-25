@@ -68,6 +68,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.R
+import com.example.BuildConfig
 import com.example.auth.isVerifiedAdmin
 import com.example.auth.signOutUser
 import com.example.data.AdminNotification
@@ -80,6 +81,7 @@ import com.example.data.OfflineDownloadManager
 import com.example.data.PluginConfig
 import com.example.data.ThemeStore
 import com.example.data.Track
+import com.example.data.YouTubeMusicProvider
 import com.example.player.AudioPlayerController
 import com.example.ui.components.AddToPlaylistDialog
 import com.example.ui.components.MiniPlayerBar
@@ -222,7 +224,9 @@ private fun AuthenticatedShell(
                     app = app,
                     repository = MusicRepository(db),
                     downloadManager = OfflineDownloadManager(app),
-                    searchRepository = MusicSearchRepository(),
+                    searchRepository = MusicSearchRepository(
+                        YouTubeMusicProvider(BuildConfig.MUSIC_API_BASE_URL)
+                    ),
                     guestStore = guestStore,
                     currentUserId = currentUserId,
                     isAdmin = isAdmin

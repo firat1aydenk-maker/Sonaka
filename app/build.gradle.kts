@@ -12,6 +12,8 @@ android {
   namespace = "com.example"
   compileSdk { version = release(37) { minorApiLevel = 0 } }
 
+  val musicApiBaseUrl = providers.gradleProperty("musicApiBaseUrl").orElse("").get()
+
   defaultConfig {
     applicationId = "com.aistudio.sonora.kvtqmx"
     minSdk = 24
@@ -20,6 +22,7 @@ android {
     versionName = "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    buildConfigField("String", "MUSIC_API_BASE_URL", "\"$musicApiBaseUrl\"")
   }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,

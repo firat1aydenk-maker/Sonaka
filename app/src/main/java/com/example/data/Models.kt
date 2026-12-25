@@ -187,6 +187,7 @@ data class PromoConfig(
 
 enum class SearchSource(val label: String) {
     SONORA("Sonora Kataloğu"),
+    YOUTUBE("YouTube Music"),
     CUSTOM_API("Özel API / Kütüphane"),
     DIRECT("Doğrudan Bağlantı"),
     LOCAL("Cihazdan Eklendi")

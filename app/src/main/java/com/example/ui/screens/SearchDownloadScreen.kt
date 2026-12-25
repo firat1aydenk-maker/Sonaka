@@ -153,7 +153,7 @@ fun SearchDownloadScreen(
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "Sonora kataloğunda ara, kendi API/kütüphaneni bağla veya cihazındaki ses dosyalarını ekle.",
+                    text = "YouTube Music’te ara, parçaları indir ve çevrimdışı dinle.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -295,12 +295,12 @@ fun SearchDownloadScreen(
                         )
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                text = "Dış İndirme Altyapısı Hazır (Boş)",
+                                text = "Arama sunucusu yapılandırılmadı",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.secondary
                             )
                             Text(
-                                text = "Kendi API veya uygulama içi kütüphanenizi ExternalMusicProvider arayüzü üzerinden MusicSearchRepository sınıfına bağlayabilirsiniz. Bağlandığında sonuçlar otomatik olarak burada listelenir ve çevrimdışı oynatıcıya indirilebilir.",
+                                text = "YouTube Music araması için musicApiBaseUrl Gradle özelliğine sunucu adresi ekleyin. Sunucu adresi yapılandırıldıktan sonra sonuçlar burada listelenip çevrimdışı dinlemek için indirilebilir.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -389,7 +389,7 @@ fun SearchDownloadScreen(
         if (onlineResults.isNotEmpty()) {
             item {
                 Text(
-                    text = "Özel Sağlayıcı Sonuçları (${onlineResults.size})",
+                    text = "YouTube Music Sonuçları (${onlineResults.size})",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.secondary
                 )
@@ -414,8 +414,8 @@ fun SearchDownloadScreen(
         } else if (sonoraMatches.isEmpty() && !isSearchingOnline) {
             item {
                 SonoraEmptyState(
-                    title = "Katalog Sonucu Yok",
-                    description = "Kendi API/kütüphanenizi eklediğinizde veya cihazdan MP3 aktardığınızda parçalar burada görünür."
+                    title = "Arama sonucu yok",
+                    description = "Bir şarkı veya sanatçı adı arayın ya da cihazdan ses dosyası ekleyin."
                 )
             }
         }
