@@ -1,0 +1,221 @@
+{
+  "entities": {
+    "Track": {
+      "title": "Track",
+      "description": "Admin-managed audio track in the Sonora music catalog. Only the verified owner admin can create, update, or delete tracks.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Track title (1..120 chars)." },
+        "artist": { "type": "string", "description": "Artist name (1..100 chars)." },
+        "album": { "type": "string", "description": "Optional album or single name (0..100 chars)." },
+        "genre": { "type": "string", "description": "Music genre or mood tag (1..40 chars)." },
+        "audioUrl": { "type": "string", "description": "Direct HTTPS audio stream URL (MP3/M4A/AAC/OGG/WAV)." },
+        "coverUrl": { "type": "string", "description": "Preset cover key (preset:midnight|horizon|analog|studio) or HTTPS image URL." },
+        "durationSec": { "type": "integer", "description": "Track duration in seconds (0..36000)." },
+        "lyrics": { "type": "string", "description": "Optional lyrics or liner notes (0..4000 chars)." },
+        "featured": { "type": "boolean", "description": "Whether the track appears in the featured showcase." },
+        "published": { "type": "boolean", "description": "Whether regular listeners can see and stream this track." },
+        "createdBy": { "type": "string", "description": "Immutable UID of the admin who added the track." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Immutable creation timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last modification timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["title", "artist", "genre", "audioUrl", "coverUrl", "durationSec", "featured", "published", "createdBy", "createdAt", "updatedAt"]
+    },
+    "CatalogConfig": {
+      "title": "CatalogConfig",
+      "description": "Hero showcase banner configuration managed solely by the admin.",
+      "type": "object",
+      "properties": {
+        "headline": { "type": "string", "description": "Hero banner headline (1..80 chars)." },
+        "subtitle": { "type": "string", "description": "Hero banner subtitle (0..200 chars)." },
+        "featuredTrackId": { "type": "string", "description": "Optional track ID highlighted on the hero card (0..128 chars)." },
+        "active": { "type": "boolean", "description": "Whether the hero banner is shown." },
+        "updatedBy": { "type": "string", "description": "UID of the admin who last updated the banner." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Immutable creation timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp." }
+      },
+      "required": ["headline", "subtitle", "featuredTrackId", "active", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "PromoConfig": {
+      "title": "PromoConfig",
+      "description": "First-party studio announcement and cadence configuration managed solely by the admin.",
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "actionLabel": { "type": "string" },
+        "actionUrl": { "type": "string" },
+        "intervalTracks": { "type": "integer" },
+        "cooldownMinutes": { "type": "integer" },
+        "updatedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["enabled", "title", "message", "actionLabel", "actionUrl", "intervalTracks", "cooldownMinutes", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Global application settings managed solely by the verified admin (maintenance mode, guest login toggle, download toggle, theme controls, plugin flags, min version, welcome banner).",
+      "type": "object",
+      "properties": {
+        "maintenanceMode": { "type": "boolean" },
+        "maintenanceMessage": { "type": "string" },
+        "allowGuestMode": { "type": "boolean" },
+        "allowDownloads": { "type": "boolean" },
+        "minAppVersion": { "type": "string" },
+        "welcomeBanner": { "type": "string" },
+        "defaultThemeId": { "type": "string" },
+        "forceDefaultTheme": { "type": "boolean" },
+        "allowCustomThemes": { "type": "boolean" },
+        "allowPhotoBackgrounds": { "type": "boolean" },
+        "customPresetsJson": { "type": "string" },
+        "enableSleepTimer": { "type": "boolean" },
+        "enablePlaybackSpeed": { "type": "boolean" },
+        "enableEqualizer": { "type": "boolean" },
+        "enableVisualizer": { "type": "boolean" },
+        "enableSearchFilters": { "type": "boolean" },
+        "enableOfflineBadges": { "type": "boolean" },
+        "enableWelcomeBanner": { "type": "boolean" },
+        "enablePromoBanner": { "type": "boolean" },
+        "enableProfileStats": { "type": "boolean" },
+        "enableAutoplay": { "type": "boolean" },
+        "pluginConfigJson": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["maintenanceMode", "maintenanceMessage", "allowGuestMode", "allowDownloads", "minAppVersion", "welcomeBanner", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Listener profile document including registration approval workflow, live presence, and admin-only device/session telemetry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "accountType": { "type": "string" },
+        "registrationStatus": { "type": "string" },
+        "registrationNote": { "type": "string" },
+        "deviceModel": { "type": "string" },
+        "deviceBrand": { "type": "string" },
+        "androidVersion": { "type": "string" },
+        "appVersion": { "type": "string" },
+        "networkType": { "type": "string" },
+        "locale": { "type": "string" },
+        "ipAddress": { "type": "string" },
+        "sessionCount": { "type": "integer" },
+        "totalPlays": { "type": "integer" },
+        "lastActiveAtMs": { "type": "integer" },
+        "currentTrackTitle": { "type": "string" },
+        "blocked": { "type": "boolean" },
+        "adminNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "AdminNotification": {
+      "title": "AdminNotification",
+      "description": "Single-user or bulk notifications (STANDARD, BIG, or image POPUP) sent solely by the verified admin.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "priority": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "imageBase64": { "type": "string" },
+        "actionLabel": { "type": "string" },
+        "actionUrl": { "type": "string" },
+        "targetAudience": { "type": "string" },
+        "targetUserId": { "type": "string" },
+        "targetUserName": { "type": "string" },
+        "autoEnhanced": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "priority", "title", "body", "targetAudience", "targetUserId", "createdBy", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable session, playback, and admin activity log readable only by the verified admin.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "action": { "type": "string" },
+        "details": { "type": "string" },
+        "deviceModel": { "type": "string" },
+        "ipAddress": { "type": "string" },
+        "networkType": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "action", "details", "createdAt"]
+    },
+    "FavoriteTrack": {
+      "title": "FavoriteTrack",
+      "type": "object",
+      "properties": {
+        "trackId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["trackId", "createdAt"]
+    },
+    "UserPlaylist": {
+      "title": "UserPlaylist",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "trackIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "trackIds", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/tracks/{trackId}": {
+      "schema": { "$ref": "#/entities/Track" },
+      "description": "Shared music catalog. Admin writes all tracks; listeners list only published == true."
+    },
+    "/catalog_config/{configId}": {
+      "schema": { "$ref": "#/entities/CatalogConfig" },
+      "description": "Hero showcase configuration. Readable by signed-in users via get; writable only by admin."
+    },
+    "/promo_config/{configId}": {
+      "schema": { "$ref": "#/entities/PromoConfig" },
+      "description": "First-party studio announcement settings."
+    },
+    "/app_settings/{configId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Global app configuration managed solely by admin."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles, registration approval status, live presence, and telemetry."
+    },
+    "/users/{userId}/favorites/{trackId}": {
+      "schema": { "$ref": "#/entities/FavoriteTrack" },
+      "description": "Personal liked tracks scoped to userId."
+    },
+    "/users/{userId}/playlists/{playlistId}": {
+      "schema": { "$ref": "#/entities/UserPlaylist" },
+      "description": "Personal playlists scoped to userId."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/AdminNotification" },
+      "description": "Admin-dispatched single and broadcast notifications (standard, big, image popup)."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable activity log. Signed-in users create entries matching their UID; only admin reads or deletes."
+    }
+  }
+}

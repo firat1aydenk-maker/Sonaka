@@ -1,0 +1,6 @@
+{
+  "name": "Sonora",
+  "description": "Sadece yöneticinin içerik ekleyip yönetebildiği modern müzik dinleme uygulaması.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
