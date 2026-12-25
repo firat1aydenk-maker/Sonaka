@@ -9,7 +9,6 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
-import com.example.R
 import com.example.data.ADMIN_EMAIL
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
@@ -27,6 +26,17 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 
 private const val TAG = "Auth"
+
+private fun getGoogleWebClientId(context: Context): String? {
+    val resourceId = context.resources.getIdentifier(
+        "default_web_client_id",
+        "string",
+        context.packageName
+    )
+    return resourceId.takeIf { it != 0 }
+        ?.let(context::getString)
+        ?.takeIf { it.isNotBlank() }
+}
 
 fun isVerifiedAdmin(user: FirebaseUser?): Boolean {
     if (user == null) return false
@@ -54,9 +64,7 @@ fun attemptAutoSignIn(
         onUnauthenticated()
         return
     }
-    val clientId = try {
-        context.getString(R.string.default_web_client_id)
-    } catch (_: Exception) {
+    val clientId = getGoogleWebClientId(context) ?: run {
         onUnauthenticated()
         return
     }
@@ -103,9 +111,7 @@ fun onGoogleSignInClicked(
         onAuthError("Giriş penceresi başlatılamadı (Activity bulunamadı).")
         return
     }
-    val clientId = try {
-        context.getString(R.string.default_web_client_id)
-    } catch (_: Exception) {
+    val clientId = getGoogleWebClientId(context) ?: run {
         onAuthError("Google ile Giriş yapılandırması eksik (default_web_client_id).")
         return
     }
