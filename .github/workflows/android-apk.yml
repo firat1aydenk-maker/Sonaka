@@ -27,8 +27,8 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Install Android 37 preview platform
-        run: sdkmanager --channel=3 "platforms;android-37"
+      - name: Install Android 36 platform
+        run: sdkmanager "platforms;android-36"
 
       - name: Create local debug signing key
         run: |
